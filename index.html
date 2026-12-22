@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Filter Bubbles Form and Grow</title>
+<meta name="description" content="Interactive dashboard for a term project on bias amplification in recommendation algorithms.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%231f6fd1'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1a1e26;--soft:#59616e;--line:#dfe3e9;--own:#8b929d;--rec:#1f6fd1;--fix:#0b8a5c;--tint:#e8f0fb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b1f27;--ink:#eceff4;--soft:#a5adba;--line:#323844;--own:#8f97a4;--rec:#4c93ea;--fix:#1fa674;--tint:#22314a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header{max-width:980px;margin:auto;padding:0 20px}
+header{padding-top:44px;padding-bottom:18px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft)}small{font-size:14px;color:var(--soft)}
+a{color:var(--rec)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:980px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:8px 14px;cursor:pointer;min-height:42px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--tint);font-weight:650;box-shadow:inset 0 -3px var(--rec)}
+:focus-visible{outline:3px solid var(--rec);outline-offset:2px}.seg button:focus-visible{outline-offset:-3px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0}
+.hb{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:12px 0}
+.track{display:flex;align-items:center;gap:8px}
+.fill{height:26px;border-radius:0 4px 4px 0;transition:width .35s;flex:none;min-width:2px}
+.num{font-weight:700;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.facts b{display:block;font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--soft)}
+.say{background:var(--tint);border-radius:9px;padding:11px 14px;margin:16px 0 0;max-width:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.g{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.g .fill{height:12px}.g .track{font-size:13px;line-height:15px;gap:6px}.g .track+.track{margin-top:2px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--soft);font-size:13px;font-family:inherit}svg text.v{fill:var(--ink);font-weight:700;font-size:15px}
+input[type=range]{accent-color:var(--rec);flex:1;min-width:160px;height:32px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--rec);background:var(--rec);color:#fff;border-radius:9px;padding:9px 16px;min-height:44px;cursor:pointer}
+@media(prefers-color-scheme:dark){.btn{color:#0b1220}}
+.btn.q{background:none;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.ab{display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px;margin:14px 0 6px}.ab div{display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;transition:width .35s;white-space:nowrap;overflow:hidden}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;font-weight:650;padding:4px 0}
+footer{max-width:980px;margin:auto;padding:6px 20px 50px;font-size:14px;color:var(--soft)}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--soft);white-space:nowrap}
+@media(max-width:560px){section{padding:18px 15px}.hb{grid-template-columns:1fr;gap:3px}.facts b{font-size:20px}.facts{gap:10px}.facts span{font-size:13px}.seg button{padding:8px 11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>How filter bubbles form and grow</h1>
+<p>Recommendation systems learn from our clicks, but our clicks depend on what they show us. This page shows what that does to film recommendations, using real ratings.</p>
+<small>Arshiya Dutta · Term project, B.Sc. (Honours) Data Science and Artificial Intelligence, IIT Guwahati · <a href="https://github.com/arshi03/filter-bubble-project">Code and results</a></small>
+</header>
+<div class="bar"><div><div class="seg" id="ds" role="group" aria-label="Dataset"><button data-v="MovieLens">MovieLens</button><button data-v="MovieTweetings">MovieTweetings</button></div><small id="dsinfo" aria-live="polite"></small></div></div>
+<main>
+<section>
+<h2>1. Popular films take over</h2>
+<p class="soft">“Popular” means the 10% of films with the most likes. Reserve some of the ten places for less popular films and see what changes.</p>
+<div class="row"><span id="rl">Places reserved</span><div class="seg" id="rs" role="group" aria-labelledby="rl"><button data-v="0">None</button><button data-v="3">3 of 10</button><button data-v="5">5 of 10</button></div></div>
+<div id="pop"></div>
+<div class="facts"><div><b id="f1"></b><span>different films shown to all users together</span></div><div><b id="f2"></b><span>films two users have in common, out of ten</span></div><div><b id="f3"></b><span>useful films (hits) out of ten</span></div></div>
+<p class="say" id="s1" aria-live="polite"></p>
+</section>
+<section>
+<h2>2. The bubble is shared, not personal</h2>
+<p class="soft">In a personal bubble, each user’s favourite genre would clearly grow.</p>
+<div id="fav"></div>
+<p class="say" id="s2" aria-live="polite"></p>
+<h2 style="margin-top:26px">What changes is the overall mix</h2>
+<div class="key"><span><i style="background:var(--own)"></i>Liked by users themselves</span><span><i style="background:var(--rec)"></i>Recommended</span></div>
+<div id="gen"></div>
+<small>Share of films that have each genre. A film can have several genres, so the values add up to more than 100%. Genres with at least 9% of users’ likes are shown.</small>
+</section>
+<section>
+<h2>3. Learning from its own clicks narrows the choice <span class="tag">Simulated clicks</span></h2>
+<p class="soft">Every user clicks one of ten recommended films at random, ten times. One system learns from these clicks. The other is never updated.</p>
+<div class="key"><span><i style="background:var(--own)"></i>Never updated</span><span><i style="background:var(--rec)"></i>Learns from clicks</span></div>
+<div id="sim"></div>
+<div class="row"><button class="btn" id="play">Play</button><label for="rd">Round <b class="num" id="rn"></b></label><input type="range" id="rd" min="1" max="10" step="1"></div>
+<p class="say" id="s3"></p>
+</section>
+<section>
+<h2>4. Try it: the rich get richer <span class="tag">Invented example</span></h2>
+<p class="soft">Films A and B are equally good: half of the people who see either one like it. A only starts with a small lead.</p>
+<div class="ab" aria-hidden="true"><div id="a" style="background:var(--rec)"></div><div id="b" style="background:var(--own)"></div></div>
+<p class="num" id="abt" aria-live="polite"></p>
+<div class="row"><button class="btn" id="lead">Show only the leader to 10 people</button><button class="btn q" id="both">Show each film to 10 people</button><button class="btn q" id="reset">Start again</button></div>
+<p class="say" id="s4" aria-live="polite"></p>
+</section>
+<section>
+<details><summary>All numbers in a table</summary><div class="tw" id="tab" tabindex="0" role="region" aria-label="All numbers"></div></details>
+<details style="margin-top:12px"><summary>How the numbers were made</summary>
+<p style="margin-top:10px">A rating of at least 4 out of 5 (MovieLens) or 8 out of 10 (MovieTweetings) counts as a like. Films with fewer than 5 likes and users with fewer than 20 likes were left out.</p>
+<p>The recommender finds the 50 users whose liked films overlap most with yours, and recommends the ten films most of them liked that you have not liked yet. One in five likes was hidden first. A hit is a recommended film that turns out to be one of those hidden likes.</p>
+<p>All results are averages of five repeats. The ratings are real. Only the clicks in part 3 and the example in part 4 are not.</p></details>
+</section>
+</main>
+<footer>Data: MovieLens 100K (Harper and Konstan, 2015) and MovieTweetings (Dooms, De Pessemier and Martens, 2013). Dashboard, code and figures were made with the help of Claude (Anthropic).</footer>
+<script>
+const D={"MovieLens":{"users":693,"films":1000,"likes":50893,"pop":100,"own":{"popular_share":40.165,"different_films":865.0,"films_in_common":0.265,"favourite_genre_share":50.799,"hits":null},"rec":{"0":{"popular_share":90.915,"different_films":182.2,"films_in_common":1.595,"favourite_genre_share":46.199,"hits":2.431},"3":{"popular_share":68.271,"different_films":251.8,"films_in_common":1.225,"favourite_genre_share":47.538,"hits":2.343},"5":{"popular_share":49.509,"different_films":276.2,"films_in_common":1.041,"favourite_genre_share":48.43,"hits":2.163}},"random":{"popular_share":8.251,"different_films":999.2,"films_in_common":0.101,"favourite_genre_share":34.139,"hits":0.168},"most":{"popular_share":100.0,"different_films":41.8,"films_in_common":5.292,"favourite_genre_share":45.16,"hits":1.578},"genres":[["Drama",44.83,47.21],["Comedy",26.04,16.14],["Action",25.53,40.92],["Thriller",22.98,27.59],["Romance",21.04,23.65],["Sci-Fi",13.72,28.22],["Adventure",13.44,23.15],["War",12.08,22.9],["Crime",9.19,11.59]],"learn":[135.0,154.4,165.4,174.4,182.2,189.8,194.8,199.0,204.4,210.2],"frozen":[135.0,161.0,178.6,191.4,203.2,211.2,220.0,229.0,238.0,244.4]},"MovieTweetings":{"users":5016,"films":7028,"likes":252416,"pop":703,"own":{"popular_share":65.868,"different_films":5471.8,"films_in_common":0.108,"favourite_genre_share":67.277,"hits":null},"rec":{"0":{"popular_share":99.136,"different_films":446.8,"films_in_common":1.174,"favourite_genre_share":67.502,"hits":1.043},"3":{"popular_share":69.799,"different_films":1629.4,"films_in_common":0.695,"favourite_genre_share":67.199,"hits":0.874},"5":{"popular_share":49.967,"different_films":1949.6,"films_in_common":0.454,"favourite_genre_share":66.258,"hits":0.728}},"random":{"popular_share":9.774,"different_films":7020.8,"films_in_common":0.014,"favourite_genre_share":50.073,"hits":0.015},"most":{"popular_share":100.0,"different_films":34.2,"films_in_common":7.714,"favourite_genre_share":66.304,"hits":0.474},"genres":[["Drama",62.3,62.51],["Thriller",32.08,35.14],["Action",29.55,42.51],["Adventure",27.07,42.55],["Comedy",23.41,15.73],["Sci-Fi",20.83,41.01],["Crime",20.2,18.63],["Biography",13.28,18.49],["Romance",13.22,4.55],["Mystery",12.72,10.71],["Fantasy",12.61,10.5]],"learn":[280.2,311.0,321.8,330.4,336.8,340.6,344.4,348.4,351.6,355.8],"frozen":[280.2,328.6,364.2,393.0,422.2,447.8,469.4,489.4,510.2,531.8]}};
+const $=i=>document.getElementById(i),n0=x=>Math.round(x).toLocaleString('en-US'),pc=x=>Math.round(x)+'%';
+const YEARS={MovieLens:'1997–98',MovieTweetings:'2013–21'};
+let ds='MovieLens',res='0',rnd=10,timer=null,A=6,B=4;
+const hbar=(l,v,c)=>`<div class="hb"><span>${l}</span><div class="track"><div class="fill" style="width:${v*.86}%;background:var(--${c})"></div><span class="num">${pc(v)}</span></div></div>`;
+function press(g,v){document.querySelectorAll('#'+g+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function part1(){const d=D[ds],r=d.rec[res],z=d.rec['0'];press('rs',res);
+ $('pop').innerHTML=hbar('Liked by users themselves',d.own.popular_share,'own')+hbar(res==='0'?'Recommended':`Recommended, ${res} places reserved`,r.popular_share,res==='0'?'rec':'fix');
+ $('f1').textContent=n0(r.different_films)+' of '+n0(d.films);$('f2').textContent=r.films_in_common.toFixed(1);$('f3').textContent=r.hits.toFixed(1);
+ $('s1').textContent=res==='0'?`Popular films are ${pc(d.own.popular_share)} of what users like themselves, but ${pc(r.popular_share)} of what the system shows them.`
+ :`The popular share falls from ${pc(z.popular_share)} to ${pc(r.popular_share)}. The cost: hits go from ${z.hits.toFixed(1)} to ${r.hits.toFixed(1)} out of ten.`}
+function part2(){const d=D[ds],o=d.own.favourite_genre_share,r=d.rec['0'].favourite_genre_share;
+ $('fav').innerHTML=hbar('Favourite genre in own likes',o,'own')+hbar('Favourite genre in recommendations',r,'rec');
+ $('s2').textContent=r<o-1?`The favourite genre does not grow. It falls from ${pc(o)} to ${pc(r)}.`:`The favourite genre stays almost the same: ${pc(o)} against ${pc(r)}.`;
+ const m=Math.max(...d.genres.flatMap(g=>[g[1],g[2]]));
+ const t=(v,c)=>`<div class="track"><div class="fill" style="width:${v/m*86}%;background:var(--${c})"></div><span>${pc(v)}</span></div>`;
+ $('gen').innerHTML=d.genres.map(g=>`<div class="g"><span>${g[0]}</span><div>${t(g[1],'own')}${t(g[2],'rec')}</div></div>`).join('')}
+function part3(){const d=D[ds],W=Math.max(300,Math.min(900,$('sim').clientWidth)),H=280,L=44,R=58,T=14,Bm=42,top=ds==='MovieLens'?250:600,st=top/5;
+ const x=i=>L+(W-L-R)*(i-1)/9,y=v=>T+(H-T-Bm)*(1-v/top);let s='';
+ for(let v=0;v<=top;v+=st)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let i=1;i<=10;i++)s+=`<text x="${x(i)}" y="${H-Bm+20}" text-anchor="middle">${i}</text>`;
+ s+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">Round</text>`;
+ const a=d.frozen[rnd-1],b=d.learn[rnd-1];
+ for(const[k,c,dash]of[['frozen','own','6 4'],['learn','rec','']]){const p=d[k].slice(0,rnd);
+  s+=`<polyline points="${p.map((v,i)=>x(i+1)+','+y(v)).join(' ')}" fill="none" stroke="var(--${c})" stroke-width="2.5" stroke-dasharray="${dash}"/>`+p.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="4" fill="var(--${c})" stroke="var(--card)" stroke-width="1.5"/>`).join('')}
+ const close=Math.abs(y(a)-y(b))<16;
+ s+=`<text class="v" x="${x(rnd)+10}" y="${y(a)+(close?-4:5)}">${n0(a)}</text>`;if(n0(a)!==n0(b))s+=`<text class="v" x="${x(rnd)+10}" y="${y(b)+(close?13:5)}">${n0(b)}</text>`;
+ for(let i=1;i<=10;i++)s+=`<rect data-r="${i}" x="${x(i)-(W-L-R)/18}" y="${T}" width="${(W-L-R)/9}" height="${H-T-Bm}" fill="transparent" style="cursor:pointer"><title>Round ${i}: never updated ${n0(d.frozen[i-1])}, learns ${n0(d.learn[i-1])}</title></rect>`;
+ $('sim').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Different films clicked so far, by round. After round ${rnd}: never updated ${n0(a)}, learns from clicks ${n0(b)}.">${s}</svg>`;
+ $('rn').textContent=rnd;$('rd').value=rnd;
+ $('s3').textContent=rnd===1?`Both systems start the same: users have clicked ${n0(a)} different films.`:`After ${rnd} rounds, users of the learning system have clicked ${n0(b)} different films, against ${n0(a)} with the system that was never updated.`}
+function part4(m){const s=100*A/(A+B);$('a').style.width=s+'%';$('b').style.width=(100-s)+'%';$('a').textContent='A';$('b').textContent='B';
+ $('abt').textContent=`A: ${A} likes · B: ${B} likes · A has ${pc(s)} of all likes`;
+ const done=A+B>=200;$('lead').disabled=$('both').disabled=done;
+ $('s4').textContent=done?'That is enough rounds to see the pattern. Start again to try the other way.':m==='lead'?'Only the leader was seen, so only the leader could gain likes. B never got a chance.':m==='both'?'Both films were seen, so both gained the same number of likes and the lead shrinks.':'A starts with 60% of the likes. Try both buttons and compare.'}
+function table(){const r=(l,f)=>`<tr><td>${l}</td>${['MovieLens','MovieTweetings'].map(k=>`<td>${f(D[k])}</td>`).join('')}</tr>`,v=[['Users’ own likes',d=>d.own],['Random films',d=>d.random],['Most popular',d=>d.most],['Similar users',d=>d.rec['0']],['Similar users, 3 reserved',d=>d.rec['3']],['Similar users, 5 reserved',d=>d.rec['5']]];
+ const blk=(h,q,fm)=>`<tr><th colspan="3">${h}</th></tr>`+v.filter(([,g])=>g(D.MovieLens)[q]!==null).map(([l,g])=>r(l,d=>fm(g(d)[q]))).join('');
+ $('tab').innerHTML='<table><thead><tr><th></th><th>MovieLens</th><th>MovieTweetings</th></tr></thead><tbody>'+blk('Popular share','popular_share',pc)+blk('Different films','different_films',n0)+blk('Films in common (of ten)','films_in_common',x=>x.toFixed(1))+blk('Favourite-genre share','favourite_genre_share',pc)+blk('Hits (of ten)','hits',x=>x.toFixed(1))+'<tr><th colspan="3">Films reached after 10 simulated rounds</th></tr>'+r('Learns from clicks',d=>n0(d.learn[9]))+r('Never updated',d=>n0(d.frozen[9]))+'</tbody></table>'}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function all(){const d=D[ds];press('ds',ds);$('dsinfo').textContent=`${YEARS[ds]} · ${n0(d.users)} users · ${n0(d.films)} films · ${n0(d.likes)} likes`;part1();part2();part3()}
+$('ds').onclick=e=>{if(e.target.dataset.v){ds=e.target.dataset.v;all()}};
+$('rs').onclick=e=>{if(e.target.dataset.v){res=e.target.dataset.v;part1()}};
+$('rd').oninput=e=>{stop();rnd=+e.target.value;part3()};
+$('sim').onclick=e=>{if(e.target.dataset.r){stop();rnd=+e.target.dataset.r;part3()}};
+$('play').onclick=()=>{if(timer)return stop();rnd=1;part3();$('play').textContent='Pause';timer=setInterval(()=>{if(rnd>=10)return stop();rnd++;part3()},650)};
+$('lead').onclick=()=>{A+=5;part4('lead')};$('both').onclick=()=>{A+=5;B+=5;part4('both')};$('reset').onclick=()=>{A=6;B=4;part4()};
+addEventListener('resize',part3);all();part4();table();
+</script>
+</body>
+</html>
