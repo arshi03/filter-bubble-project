@@ -1,0 +1,7 @@
+method,popular_share,different_films,films_in_common,favourite_genre_share,hits,at_least_one
+Users' own likes,65.868,5471.8,0.108,67.277,,
+Random films,9.774,7020.8,0.014,50.073,0.015,1.479
+Most popular,100.0,34.2,7.714,66.304,0.474,32.743
+Similar users,99.136,446.8,1.174,67.502,1.043,59.797
+"Similar users, 3 places reserved",69.799,1629.4,0.695,67.199,0.874,54.526
+"Similar users, 5 places reserved",49.967,1949.6,0.454,66.258,0.728,49.103

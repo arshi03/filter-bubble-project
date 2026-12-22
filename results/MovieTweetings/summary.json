@@ -1,0 +1,23 @@
+{
+ "users":5016,
+ "films":7028,
+ "likes":252416,
+ "popular_films":703,
+ "share_of_likes_to_popular":62.6489604462,
+ "median_likes":35.0,
+ "favourite_genres":{
+  "Action":663,
+  "Adventure":267,
+  "Animation":1,
+  "Comedy":96,
+  "Crime":5,
+  "Drama":3808,
+  "Family":3,
+  "Fantasy":3,
+  "Horror":19,
+  "Romance":2,
+  "Sci-Fi":20,
+  "Thriller":129
+ },
+ "favourite_share_in_profile":67.3411932225
+}

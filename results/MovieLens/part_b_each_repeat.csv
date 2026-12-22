@@ -1,0 +1,16 @@
+system,seed,films_clicked_so_far,popular_clicks
+Learns from clicks,0,211,86.46
+Learns from clicks,1,217,86.36
+Learns from clicks,2,209,85.77
+Learns from clicks,3,199,86.96
+Learns from clicks,4,215,86.54
+Never updated,0,245,83.19
+Never updated,1,247,83.64
+Never updated,2,241,83.51
+Never updated,3,241,83.41
+Never updated,4,248,83.51
+"Learns, 3 places reserved",0,252,66.39
+"Learns, 3 places reserved",1,248,66.58
+"Learns, 3 places reserved",2,255,65.93
+"Learns, 3 places reserved",3,251,65.79
+"Learns, 3 places reserved",4,250,65.97
