@@ -2,7 +2,7 @@
 
 Term project, B.Sc. (Honours) Data Science and Artificial Intelligence, IIT Guwahati.
 
-A short, mostly theoretical paper with a simple analysis of two real film-rating datasets and a small simulation. **Nothing has to be run:** all results and figures are already here, and the report is in `docs/`.
+A short, mostly theoretical paper with a simple analysis of two real film-rating datasets and a small simulation. **Nothing has to be run:** all results and figures are already here.
 
 ## Main result
 
@@ -37,6 +37,3 @@ python analysis.py data
 python make_figures.py
 ```
 
-## AI assistance
-
-Claude (Anthropic) was used to find sources, write and run the code, produce the figures and draft the text. See Section 7 of the report.
