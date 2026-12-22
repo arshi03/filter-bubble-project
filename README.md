@@ -1,8 +1,14 @@
 # Bias Amplification in Recommendation Algorithms: How Filter Bubbles Form and Grow
 
-Term project, B.Sc. (Honours) Data Science and Artificial Intelligence, IIT Guwahati.
+Term project for the B.Sc. (Honours) in Data Science and Artificial Intelligence, Indian Institute of Technology Guwahati.
 
-A short, mostly theoretical paper with a simple analysis of two real film-rating datasets and a small simulation. **Nothing has to be run:** all results and figures are already here.
+**Author:** Arshiya Dutta (Roll Number: 23035010681)
+
+**Interactive dashboard:** https://arshi03.github.io/filter-bubble-project/
+
+## What this project shows
+
+A short, mostly theoretical paper with a simple analysis of two real film-rating datasets and a small simulation. 
 
 ## Main result
 
